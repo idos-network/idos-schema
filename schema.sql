@@ -1,9 +1,15 @@
 -- PRIVILEGE SETTINGS
 
--- The default role gets SELECT and CALL on every namespace. Ad-hoc SELECT is closed on the
--- namespaces that hold data. Actions and extension-internal SQL are not affected.
+-- The engine gives the default role SELECT and CALL on every namespace. Ad-hoc SELECT is closed
+-- everywhere, so a new namespace is not readable by default. Actions and extension-internal SQL
+-- are not affected.
+-- The per-namespace REVOKEs look redundant after the global one, but keep them. Each one stores an
+-- explicit denial that survives a later "GRANT SELECT TO default"; without them that one statement
+-- would open user data in main to everyone. Keep the order too: the global REVOKE deletes stored
+-- denials, so it must come first.
 -- Never revoke CALL on kwil_erc20_meta or the token bridges: bridge methods call kwil_erc20_meta
 -- with the end user's context, so gas capture and balance checks would fail for every user.
+REVOKE IF GRANTED SELECT FROM default;
 REVOKE IF GRANTED SELECT ON main FROM default;
 REVOKE IF GRANTED SELECT ON kwil_erc20_meta FROM default;
 REVOKE IF GRANTED SELECT ON kwil_ordered_sync FROM default;
