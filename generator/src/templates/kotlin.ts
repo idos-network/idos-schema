@@ -73,7 +73,7 @@ function writeFileHeader(file: fs.WriteStream, packageName: string, method?: Met
   }
 
   // Check for DataType usage in positional types
-  const hasPositionalTypes = method?.args?.length > 0;
+  const hasPositionalTypes = (method?.args?.length ?? 0) > 0;
   if (hasPositionalTypes) {
     usedTypes.add('PositionalParams');
     usedTypes.add('PositionalTypes');
